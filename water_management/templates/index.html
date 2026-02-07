@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Management System</title>
+    <style>
+        :root { --primary: #0077b6; --bg: #f0f4f8; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h1 { color: var(--primary); text-align: center; margin-top: 0; }
+        .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        input { padding: 12px; border: 1px solid #ddd; border-radius: 6px; outline: none; }
+        button { padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0096c7; }
+        .total-display { text-align: center; font-size: 1.2rem; margin: 20px 0; padding: 10px; background: #e3f2fd; border-radius: 6px; }
+        ul { list-style: none; padding: 0; max-height: 250px; overflow-y: auto; }
+        li { padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+        .empty-msg { text-align: center; color: #888; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Water Tracker</h1>
+
+    <div class="input-group">
+        <input type="date" id="date">
+        <input type="number" id="amount" placeholder="Liters Used (e.g. 2)">
+        <button onclick="addUsage()">Add Record</button>
+    </div>
+
+    <div class="total-display">
+        Total: <strong id="total">0</strong> Liters
+    </div>
+
+    <ul id="list"></ul>
+</div>
+
+<script>
+    // 1. Initial Data Load
+    document.addEventListener('DOMContentLoaded', () => {
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+        loadData();
+    });
+
+    function loadData() {
+        // Get data from browser storage (or empty array if first time)
+        const records = JSON.parse(localStorage.getItem('waterRecords')) || [];
+        const list = document.getElementById("list");
+        const totalEl = document.getElementById("total");
+        
+        list.innerHTML = "";
+        let total = 0;
+
+        if (records.length === 0) {
+            list.innerHTML = '<li class="empty-msg">No records found.</li>';
+        } else {
+            // Sort by date (newest first)
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            records.forEach(r => {
+                const li = document.createElement("li");
+                li.innerHTML = `<span>${r.date}</span> <strong>${r.amount} L</strong>`;
+                list.appendChild(li);
+                total += parseFloat(r.amount);
+            });
+        }
+
+        totalEl.innerText = total.toFixed(2);
+    }
+
+    function addUsage() {
+        const dateInput = document.getElementById("date");
+        const amountInput = document.getElementById("amount");
+
+        if (!dateInput.value || !amountInput.value) {
+            alert("Please fill in both fields!");
+            return;
+        }
+
+        // Create new record object
+        const newRecord = {
+            date: dateInput.value,
+            amount: parseFloat(amountInput.value)
+        };
+
+        // Save to LocalStorage
+        const records = JSON.parse(localStorage.getItem('waterRecords')) || [];
+        records.push(newRecord);
+        localStorage.setItem('waterRecords', JSON.stringify(records));
+
+        // Clear input and refresh UI
+        amountInput.value = "";
+        loadData();
+    }
+</script>
+
+</body>
+</html>

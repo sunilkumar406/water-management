@@ -1,0 +1,15 @@
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #f0f8ff;
+}
+
+input, button {
+    padding: 8px;
+    margin: 5px;
+}
+
+li {
+    list-style: none;
+    margin: 5px;
+}
